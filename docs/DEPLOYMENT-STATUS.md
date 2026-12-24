@@ -1,7 +1,29 @@
 # Deployment status - verified against the live site
 
-Last verified: 24 December 2026, 01:15 EET. Every line below is a real HTTP response from the
-deployed system, not a plan.
+Last verified: 24 December 2026, 03:36 EET.
+
+## Check at 03:36 EET
+
+| Service | Endpoint | Response |
+|---|---|---|
+| auth-service | /api/auth/health | 200 `{"status":"ok","service":"auth-service"}` |
+| restaurant-service | /api/restaurants | 200, six restaurants |
+| table-service | /api/tables | 200, one table (kfc, #348) |
+| review-service | /api/reviews | 200, review documents |
+| reservation-service | /api/reservations | 401 `Missing Bearer token` (route exists, guarded) |
+| cart-service | /api/cart | 502 Bad gateway |
+| order-service | /api/orders | 502 Bad gateway |
+| promotion-service | /api/promotions | 502 Bad gateway |
+| delivery-service | /api/deliveries | 502 Bad gateway |
+| driver-service | /api/drivers | 502 Bad gateway |
+
+The five 502s come back in about 0.2 seconds, so they are not cold starts: those containers are not running.
+Everything below is the earlier 01:15 check, kept for comparison.
+
+A booking that names a table was placed through the API at 03:46 EET and the table switched to `reserved` immediately,
+which proves the Reservation Service's `SERVICE_TOKEN` is set correctly on the live deployment.
+
+Every line below is a real HTTP response from the deployed system, not a plan.
 
 ## Frontend
 

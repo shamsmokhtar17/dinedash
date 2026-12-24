@@ -109,7 +109,7 @@ PATCH /drivers/6b27...a1/assign
   Keep it open, then in another terminal run the `assign-driver` and `status` requests; events appear instantly. Or open `/track` in the frontend and paste the delivery ID.
 - Note: the Subject lives in memory, so run one instance of the Delivery Service (fine for this project).
 
-## 6. Next.js pages (member4-frontend)
+## 6. Next.js pages (team frontend)
 
 | Page | Rendering | Reason |
 |---|---|---|
@@ -134,53 +134,62 @@ PATCH /drivers/6b27...a1/assign
 
 - **Member 3 (Order Service) -> Delivery Service:** after an order is confirmed, Order Service calls `POST /deliveries` with the order data.
 - **Delivery Service -> Member 3:** on every delivery change, `OrdersClientService` calls `PATCH {ORDER_SERVICE_URL}/orders/:orderId/delivery-status` with header `x-service-key` and body `{ deliveryId, status, driverId }`. It is best effort: failures are logged and never block the delivery.
-  Member 3 must implement that one endpoint (the `mock-orders-service` folder shows the exact contract).
+  Member 3 implements that endpoint in `services/order-service`.
 - **Delivery Service <-> Driver Service:** assign / release through `DriversClientService` with a service JWT, including rollback when the delivery update fails after the driver was reserved.
 
 ## 9. Deployment
 
+In the integrated repository this member's two services live inside the team project, so there is no separate frontend or mock service to deploy.
+
 | Item | Platform | URL |
 |---|---|---|
-| Delivery Service | Render (Docker, `render.yaml`) | `https://<fill-in>.onrender.com` |
-| Driver Service | Render (Docker) | `https://<fill-in>.onrender.com` |
-| Frontend (member4-frontend) | Vercel | `https://<fill-in>.vercel.app` |
-| Databases | MongoDB Atlas | DeliveriesDB, DriversDB |
+| Delivery Service | Render (Docker) | `https://dinedash-pwz4.onrender.com/api/deliveries` (through the team API Gateway) |
+| Driver Service | Render (Docker) | `https://dinedash-pwz4.onrender.com/api/drivers` (through the team API Gateway) |
+| Frontend | Render | `https://dinedash-frontend-1vt0.onrender.com` (the single team frontend, `/track` and `/order-tracking/[id]`) |
+| Databases | MongoDB Atlas | `DeliveriesDB`, `DriversDB` |
 
-SSE needs a long-lived connection, so the NestJS services run on Render (not Vercel serverless).
+SSE needs a long-lived connection, so the NestJS services run on Render rather than on a serverless platform.
+
+The latest live check of both services is recorded in `docs/DEPLOYMENT-STATUS.md`.
 
 Environment variable names:
-- Delivery Service: `PORT`, `MONGODB_URI`, `DRIVER_SERVICE_URL`, `ORDER_SERVICE_URL`, `SERVICE_API_KEY`, `JWT_SECRET`, `AUTH_DISABLED`, `OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`
-- Driver Service: `PORT`, `MONGODB_URI`, `JWT_SECRET`, `AUTH_DISABLED`, `OBSERVE_APP_KEY`, `OBSERVE_APP_SECRET`
-- Frontend: `API_URL`, `DRIVER_API_URL`, `ADMIN_API_TOKEN`, `NEXT_PUBLIC_DELIVERY_URL`
+- Delivery Service: `PORT` (3008), `MONGODB_URI`, `DRIVER_SERVICE_URL`, `ORDER_SERVICE_URL`, `SERVICE_API_KEY`, `JWT_SECRET`, `AUTH_DISABLED`
+- Driver Service: `PORT` (3009), `MONGODB_URI`, `JWT_SECRET`, `AUTH_DISABLED`
 
 ## 10. Run and test locally
 
+From the repository root, after MongoDB is running:
+
 ```bash
 # Driver Service
-cd driver-service && cp .env.example .env   # set MONGODB_URI, AUTH_DISABLED=true for local tests
-npm install && npm run start:dev            # :3002
+cd services/driver-service && cp .env.example .env    # set MONGODB_URI, AUTH_DISABLED=true for local tests
+npm install && npm run start:dev                      # :3009
 
 # Delivery Service
-cd delivery-service && cp .env.example .env
-npm install && npm run start:dev            # :3001
-
-# Mock Order Service (optional, simulates Member 3)
-cd mock-orders-service && node server.js    # :3003
-
-# Frontend
-cd member4-frontend && cp .env.example .env.local
-npm install && npm run dev                  # :3000
+cd services/delivery-service && cp .env.example .env
+npm install && npm run start:dev                      # :3008
 ```
+
+The order-service of Member 3 takes the place of the old mock order service: with the whole project running through `start-all.ps1`, a confirmed order creates its delivery automatically.
 
 PowerShell test sequence:
 
 ```powershell
 $d = Invoke-RestMethod -Method Post http://localhost:3009/drivers -ContentType application/json `
   -Body (@{name="Omar";phone="01011111111";vehicleType="motorbike";vehicleNumber="ABC 123"} | ConvertTo-Json)
-$o = Invoke-RestMethod -Method Post http://localhost:3003/orders -ContentType application/json -Body "{}"
+$o = Invoke-RestMethod -Method Post http://localhost:3004/orders -ContentType application/json -Body "{}"
 $id = $o.delivery._id
 Invoke-RestMethod -Method Patch "http://localhost:3008/deliveries/$id/assign-driver" -ContentType application/json -Body (@{driverId=$d._id} | ConvertTo-Json)
 Invoke-RestMethod -Method Patch "http://localhost:3008/deliveries/$id/status" -ContentType application/json -Body '{"status":"picked_up"}'
 ```
 
-Screenshots to add here: (1) Postman/PowerShell calls, (2) `curl -N` SSE stream receiving events, (3) the four frontend pages, (4) MongoDB collections, (5) deployed URLs working.
+## 11. Screenshots
+
+| File | Shows |
+|---|---|
+| `docs/screenshots/member4/01-track-delivery-SSE.jpg` | The tracking page updating live over Server-Sent Events |
+| `docs/screenshots/member4/02-drivers-ISR.jpg` | The drivers page rendered with ISR |
+| `docs/screenshots/2026-12-24/28-track.png` | The track form on the deployed site |
+| `docs/screenshots/2026-12-24/29-order-tracking.png` | An order tracking page with its delivery status |
+
+The Postman and PowerShell calls used to exercise the delivery endpoints are listed in section 10 above and can be re-run against the deployed gateway at `https://dinedash-pwz4.onrender.com/api`.

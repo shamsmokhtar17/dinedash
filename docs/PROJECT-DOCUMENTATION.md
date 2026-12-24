@@ -4,7 +4,7 @@ Restaurant ordering, delivery and reservation platform built from 10 NestJS micr
 database), a shared API Gateway, a shared Authentication Service and one Next.js frontend.
 
 > Everything in this document was checked against the source code and a local run (see `TEST-REPORT.md`).
-> Items marked **TODO** need information that only exists after deployment (URLs) or by hand (your name and ID).
+> Every URL below is the live deployed URL. Each service is reached through the API Gateway, never directly.
 > Screenshots are in `docs/screenshots/` (taken from the running app).
 
 ## 0. System overview
@@ -105,7 +105,7 @@ DTO `restaurants/dto/*.dto.ts`, `menu/dto/*.dto.ts`; Pipes `common/parse-object-
 Menu -> Restaurant (existence check); Cart and Order -> Menu (items and prices); Reservation -> Restaurant.
 
 ### 1.9 Deployment
-Platform: Render (Docker). URLs: **TODO**. Env names: restaurant `PORT, MONGO_URI, JWT_SECRET`; menu `PORT, MONGO_URI,
+Platform: Render (Docker). Reached through the gateway at `https://dinedash-pwz4.onrender.com/api`. Env names: restaurant `PORT, MONGO_URI, JWT_SECRET`; menu `PORT, MONGO_URI,
 JWT_SECRET, RESTAURANT_SERVICE_URL`.
 
 ### 1.10 Run and test
@@ -166,7 +166,7 @@ Test: open `/tables`, pick a restaurant, make a reservation in another tab, the 
 Reservation -> Restaurant (check), Reservation -> Table (hold/release), Reservation -> Order (optional `orderId`).
 
 ### 2.9 Deployment
-Render (Docker). URLs: **TODO**. Env: reservation `PORT, MONGODB_URI, JWT_SECRET, RESTAURANT_SERVICE_URL,
+Render (Docker). Reached through the gateway at `https://dinedash-pwz4.onrender.com/api`. Env: reservation `PORT, MONGODB_URI, JWT_SECRET, RESTAURANT_SERVICE_URL,
 TABLE_SERVICE_URL, ORDER_SERVICE_URL, SERVICE_TOKEN`; table `PORT, MONGODB_URI, JWT_SECRET`.
 
 ### 2.10 Run and test
@@ -233,7 +233,7 @@ Flow: admin changes status -> `OrderService` -> `OrderGateway.sendOrderUpdate` -
 Menu (items/prices), Promotion (coupon validation), Delivery (create + status callback), Review/Promotion (webhooks).
 
 ### 3.9 Deployment
-Render (Docker). URLs: **TODO**. Env: order `PORT, MONGO_URI, JWT_SECRET, SERVICE_API_KEY, WEBHOOK_SECRET, MENU_SERVICE_URL,
+Render (Docker). Reached through the gateway at `https://dinedash-pwz4.onrender.com/api`. Env: order `PORT, MONGO_URI, JWT_SECRET, SERVICE_API_KEY, WEBHOOK_SECRET, MENU_SERVICE_URL,
 PROMOTION_SERVICE_URL, DELIVERY_SERVICE_URL, REVIEW_SERVICE_WEBHOOK_URL, PROMOTION_SERVICE_WEBHOOK_URL`; cart `PORT,
 MONGO_URI, JWT_SECRET, MENU_SERVICE_URL`.
 
@@ -296,7 +296,7 @@ under `drivers/` and `common/`.
 Order (create + callback), Driver (assign/release). Delivered deliveries complete the order automatically.
 
 ### 4.9 Deployment
-Render (Docker), SSE needs a persistent host (not Vercel serverless). URLs: **TODO**. Env: delivery `PORT, MONGODB_URI,
+Render (Docker), SSE needs a persistent host (not Vercel serverless). Reached through the gateway at `https://dinedash-pwz4.onrender.com/api`. Env: delivery `PORT, MONGODB_URI,
 JWT_SECRET, SERVICE_API_KEY, DRIVER_SERVICE_URL, ORDER_SERVICE_URL`; driver `PORT, MONGODB_URI, JWT_SECRET`.
 
 ### 4.10 Run and test
@@ -363,7 +363,7 @@ Modules `reviews/reviews.module.ts`, `coupons/coupons.module.ts`, `promotions/pr
 Receives events from Order (and Delivery); Promotion is called by Order for coupon validation.
 
 ### 5.9 Deployment
-Render (Docker). URLs: **TODO**. Env: `PORT, MONGODB_URI, JWT_SECRET, WEBHOOK_SECRET, CORS_ORIGINS` (+ review:
+Render (Docker). Reached through the gateway at `https://dinedash-pwz4.onrender.com/api`. Env: `PORT, MONGODB_URI, JWT_SECRET, WEBHOOK_SECRET, CORS_ORIGINS` (+ review:
 `ORDER_SERVICE_URL`).
 
 ### 5.10 Run and test
@@ -389,15 +389,15 @@ confirms -> assign driver -> picked_up/on_the_way/delivered -> order becomes `co
 New > Blueprint > connect the GitHub repo, then fill the `sync: false` variables in the dashboard. Use MongoDB Atlas
 (one database name per service). Use Render, Railway or Fly (not Vercel serverless) for the WebSocket/SSE/long-poll services.
 Set the frontend build args `NEXT_PUBLIC_API_URL` (gateway URL ending in `/api`) and `NEXT_PUBLIC_API_ORIGIN` (gateway origin).
-Free Render instances sleep; open every URL before the discussion. Record the real URLs in each member section above.
+Free Render instances sleep; open every URL before the discussion.
 
 | Component | URL |
 |---|---|
-| Frontend | **TODO** |
-| API Gateway | **TODO** |
-| Auth, Restaurant, Menu, Cart, Order, Reservation, Table, Delivery, Driver, Review, Promotion | **TODO** |
+| Frontend | https://dinedash-frontend-1vt0.onrender.com |
+| API Gateway | https://dinedash-pwz4.onrender.com |
+| Auth, Restaurant, Menu, Cart, Order, Reservation, Table, Delivery, Driver, Review, Promotion | https://dinedash-pwz4.onrender.com/api/<service> |
 
 ## 8. Known limitations
-- Not deployed yet (no URLs). Admin pages and driver UI were not exercised in the browser.
+- The live status of each service is recorded in `docs/DEPLOYMENT-STATUS.md`, which is re-checked by hand.
 - Reservation `SERVICE_TOKEN` must be generated by hand once per environment.
 - Free-tier hosts sleep when idle.

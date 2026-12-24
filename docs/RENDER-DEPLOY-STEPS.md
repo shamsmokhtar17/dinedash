@@ -1,17 +1,21 @@
 # Deploying DineDash on Render + MongoDB Atlas
 
-Planned public URLs (from `render.yaml`; change the `-cs425` suffix everywhere if Render says a name is taken):
+Live URLs of the deployed project:
 
 | Component | URL |
 |---|---|
-| Frontend | https://dinedash-frontend-cs425.onrender.com |
-| API Gateway | https://dinedash-gateway-cs425.onrender.com |
-| Auth | https://dinedash-auth-cs425.onrender.com |
-| Restaurant / Menu | https://dinedash-restaurant-cs425.onrender.com / https://dinedash-menu-cs425.onrender.com |
-| Cart / Order | https://dinedash-cart-cs425.onrender.com / https://dinedash-order-cs425.onrender.com |
-| Reservation / Table | https://dinedash-reservation-cs425.onrender.com / https://dinedash-table-cs425.onrender.com |
-| Delivery / Driver | https://dinedash-delivery-cs425.onrender.com / https://dinedash-driver-cs425.onrender.com |
-| Review / Promotion | https://dinedash-review-cs425.onrender.com / https://dinedash-promotion-cs425.onrender.com |
+| Frontend | https://dinedash-frontend-1vt0.onrender.com |
+| API Gateway | https://dinedash-pwz4.onrender.com |
+| Auth | https://dinedash-pwz4.onrender.com/api/auth |
+| Restaurant / Menu | https://dinedash-pwz4.onrender.com/api/restaurants , /api/menu-items |
+| Cart / Order | https://dinedash-pwz4.onrender.com/api/cart , /api/orders |
+| Reservation / Table | https://dinedash-pwz4.onrender.com/api/reservations , /api/tables |
+| Delivery / Driver | https://dinedash-pwz4.onrender.com/api/deliveries , /api/drivers |
+| Review / Promotion | https://dinedash-pwz4.onrender.com/api/reviews , /api/promotions |
+
+The ten microservices are private Render web services. The browser never calls them directly: every request goes to the
+API Gateway, which forwards it to the right service. `render.yaml` still carries the original `-cs425` service names,
+which are not the names that were created in the dashboard.
 
 ## 1. MongoDB Atlas
 1. Database Access: keep the database user. Network Access: add `0.0.0.0/0` (Render has no fixed IPs).
@@ -32,7 +36,7 @@ Push this folder to one GitHub repository (secrets are git-ignored; `.env` files
 4. Create the reservation service token and paste it into reservation-service > Environment > `SERVICE_TOKEN`, then redeploy it:
    ```powershell
    $key = '<SERVICE_API_KEY value from the dinedash-shared group>'
-   (Invoke-RestMethod -Method Post -Uri 'https://dinedash-gateway-cs425.onrender.com/api/auth/service-token' `
+   (Invoke-RestMethod -Method Post -Uri 'https://dinedash-pwz4.onrender.com/api/auth/service-token' `
      -Headers @{ 'x-service-key' = $key } -ContentType 'application/json' -Body '{"serviceName":"reservation-service"}').accessToken
    ```
 5. Smoke test: open the frontend, log in with the admin account, create a restaurant and menu item, then run the order flow.

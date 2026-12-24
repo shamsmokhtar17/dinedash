@@ -16,7 +16,7 @@ Start here, then open the member file you need.
 | `member2/DOCUMENTATION.md` | Reservation Service `:3006`, Table Service `:3007` — long polling |
 | `member3/DOCUMENTATION.md` | Cart Service `:3003`, Order Service `:3004` — WebSockets |
 | `member4/DOCUMENTATION.md` | Delivery Service `:3008`, Driver Service `:3009` — SSE |
-| `member5/README.md` (+ `API.md`, `WEBHOOKS.md`, `RENDERING-STRATEGIES.md`, `DEPLOYMENT.md`, `SCREENSHOTS.md`, `INTEGRATION_CONTRACT.md`, `NESTJS-BUILDING-BLOCKS.md`) | Review Service `:3010`, Promotion Service `:3011` — webhooks |
+| `member5/DOCUMENTATION.md` (+ `API.md`, `WEBHOOKS.md`, `RENDERING-STRATEGIES.md`, `DEPLOYMENT.md`, `SCREENSHOTS.md`, `INTEGRATION_CONTRACT.md`, `NESTJS-BUILDING-BLOCKS.md`) | Review Service `:3010`, Promotion Service `:3011` - webhooks |
 | `shared/API_GATEWAY.md` | The Express gateway on `:4000` that gives the frontend one origin |
 | `shared/AUTH_SERVICE.md` | The shared NestJS auth service on `:4012` (register, login, service tokens) |
 | `DEPLOYMENT-GUIDE.md` | How the whole system is deployed (Atlas + Render + Vercel) |
