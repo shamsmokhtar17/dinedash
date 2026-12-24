@@ -80,11 +80,11 @@ export function authHeaders(): Record<string, string> {
 }
 
 export function getCurrentUserId(): string {
-  if (typeof window === 'undefined') return 'afnan-test';
+  if (typeof window === 'undefined') return '';
   try {
     const user = JSON.parse(window.localStorage.getItem('dinedash_user') || '{}');
-    return typeof user.id === 'string' ? user.id : 'afnan-test';
-  } catch { return 'afnan-test'; }
+    return typeof user.id === 'string' ? user.id : '';
+  } catch { return ''; }
 }
 
 // Services answer with { success, data, timestamp } (TransformInterceptor); errors use Nest's default shape.

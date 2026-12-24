@@ -279,6 +279,27 @@ export class OrderService {
             { new: true, runValidators: true },
         ).exec();
         if (!order) throw new NotFoundException('Order not found');
+
+        // A delivered delivery completes the order automatically. The status filter makes this
+        // atomic, so the order.completed webhook (review eligibility) fires only once.
+        if (dto.status === 'delivered') {
+            const completed = await this.orderModel.findOneAndUpdate(
+                { _id: orderId, status: { $nin: ['completed', 'cancelled'] } },
+                { $set: { status: 'completed' } },
+                { new: true },
+            ).exec();
+            if (completed) {
+                this.orderGateway.sendOrderUpdate(orderId, completed);
+                void this.emitOrderWebhook(
+                    this.configService.get<string>('REVIEW_SERVICE_WEBHOOK_URL') || 'http://localhost:3010/api/webhooks/orders',
+                    'order.completed',
+                    completed,
+                );
+                return completed;
+            }
+        }
+
+        this.orderGateway.sendOrderUpdate(orderId, order);
         return order;
     }
 

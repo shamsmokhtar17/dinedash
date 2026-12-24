@@ -12,6 +12,7 @@ import {
 } from '@nestjs/common';
 
 import { CartService } from './cart.service';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 import { AddToCartDto } from './dto/add-to-cart.dto';
 import { UpdateCartDto } from './dto/update-cart.dto';
 import { JwtAuthGuard } from '../common/jwt-auth.guard';
@@ -38,7 +39,7 @@ export class CartController {
     @Patch(':userId/items/:menuItemId')
     updateQuantity(
         @Param('userId') userId: string,
-        @Param('menuItemId') menuItemId: string,
+        @Param('menuItemId', ParseObjectIdPipe) menuItemId: string,
         @Body() updateCartDto: UpdateCartDto,
         @Req() req: any,
     ) {
@@ -52,7 +53,7 @@ export class CartController {
     @Delete(':userId/items/:menuItemId')
     removeItem(
         @Param('userId') userId: string,
-        @Param('menuItemId') menuItemId: string,
+        @Param('menuItemId', ParseObjectIdPipe) menuItemId: string,
         @Req() req: any,
     ) {
         this.assertOwner(userId, req); return this.cartService.removeItem(userId, menuItemId);

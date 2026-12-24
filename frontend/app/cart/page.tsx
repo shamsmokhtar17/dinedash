@@ -17,14 +17,15 @@ import {
 export default function CartPage() {
     const router = useRouter();
 
-    const [userId, setUserId] = useState('afnan-test');
+    const [userId, setUserId] = useState('');
     const [cart, setCart] = useState<Cart | null>(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
-    useEffect(() => { setUserId(getCurrentUserId()); }, []);
+    useEffect(() => { const id = getCurrentUserId(); if (!id) { router.push('/login'); return; } setUserId(id); }, []);
 
     async function loadCart() {
+        if (!userId) return;
         try {
             setLoading(true);
             const data = await getCart(userId);

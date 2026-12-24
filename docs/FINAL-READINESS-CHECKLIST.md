@@ -1,5 +1,11 @@
 # Final CS425 Readiness Checklist
 
+> **Superseded on 24 December 2026.** This file described the state before the project was
+> deployed and before the test suite was fixed. For the current, verified state see
+> `docs/DEPLOYMENT-STATUS.md` (live URLs and responses) and `VERIFICATION.md` (build and
+> test results: 27 suites, 94 tests, all passing).
+
+
 This repository is source-prepared, not proof of deployment or live runtime testing. Complete every item before presentation.
 
 - [ ] `npm ci` + `npm run build` succeeds in all 12 app folders (10 NestJS services, Auth, Gateway, Frontend).

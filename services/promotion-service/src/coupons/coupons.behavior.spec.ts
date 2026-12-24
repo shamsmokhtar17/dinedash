@@ -1,5 +1,6 @@
 import { ConflictException } from '@nestjs/common';
 import { CouponsService } from './coupons.service';
+import { jest } from '@jest/globals';
 
 const now = Date.now();
 const activeCoupon = (overrides: Record<string, unknown> = {}) => ({

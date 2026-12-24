@@ -2,21 +2,12 @@
 
 Student: Member 4 | Services: Delivery Service, Driver Service | Real-time: **SSE**
 
-
-> **Integrated-workspace note.** This document was written for Member 4's
-> original standalone package, where Delivery ran on `3001` and Driver on
-> `3002`. In the integrated workspace the two services keep the same code but
-> use **Delivery `:3008`** and **Driver `:3009`** (see `docs/README.md`), the
-> pages live in the shared `frontend/` app instead of a separate
-> `member4-frontend`, and `mock-orders-service` is no longer needed because the
-> real Order Service is part of the workspace.
-
 ## 1. Overview of the microservices
 
 | Service | Purpose | Port | Database |
 |---|---|---|---|
-| Delivery Service | Creates deliveries for orders, assigns drivers, moves the delivery through its life cycle, cancels deliveries, streams live updates (SSE) and notifies the Order Service. | 3008 (integrated) | `DeliveriesDB` (MongoDB) |
-| Driver Service | Stores drivers, their availability and the delivery they are currently serving. Guarantees a driver can only hold one delivery. | 3009 (integrated) | `DriversDB` (MongoDB) |
+| Delivery Service | Creates deliveries for orders, assigns drivers, moves the delivery through its life cycle, cancels deliveries, streams live updates (SSE) and notifies the Order Service. | 3001 | `DeliveriesDB` (MongoDB) |
+| Driver Service | Stores drivers, their availability and the delivery they are currently serving. Guarantees a driver can only hold one delivery. | 3002 | `DriversDB` (MongoDB) |
 
 Delivery status flow: `pending -> assigned -> picked_up -> on_the_way -> delivered`. A delivery can be `cancelled` only while `pending` or `assigned`.
 

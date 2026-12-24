@@ -1,4 +1,5 @@
 import { ReviewsService } from './reviews.service';
+import { jest } from '@jest/globals';
 
 describe('ReviewsService summary', () => {
   it('calculates an average and rating distribution', async () => {

@@ -1,9 +1,9 @@
 node_modules/
-dist/
 .next/
-build/
-out/
+dist/
+coverage/
 .env
 .env.*
-*.log
+!.env.example
+*.tsbuildinfo
 .DS_Store

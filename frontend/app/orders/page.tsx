@@ -22,7 +22,7 @@ const statusColors: Record<string, string> = {
 export default function OrdersPage() {
     const router = useRouter();
 
-    const [userId, setUserId] = useState('afnan-test');
+    const [userId, setUserId] = useState('');
     const [orders, setOrders] = useState<Order[]>([]);
     const [address, setAddress] = useState('');
     const [couponCode, setCouponCode] = useState('');
@@ -30,9 +30,10 @@ export default function OrdersPage() {
     const [placing, setPlacing] = useState(false);
     const [error, setError] = useState('');
 
-    useEffect(() => { setUserId(getCurrentUserId()); }, []);
+    useEffect(() => { const id = getCurrentUserId(); if (!id) { router.push('/login'); return; } setUserId(id); }, []);
 
     async function loadOrders() {
+        if (!userId) return;
         try {
             setLoading(true);
             const data = await getUserOrders(userId);

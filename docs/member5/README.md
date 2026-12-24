@@ -1,12 +1,5 @@
 # DineDash Member 5 — Reviews and Promotions
 
-
-> **Integrated-workspace note.** This document was written for Member 5's
-> original standalone package, where Review ran on `3001` and Promotion on
-> `3002`. In the integrated workspace the services keep the same code but use
-> **Review `:3010`** and **Promotion `:3011`**, the pages live in the shared
-> `frontend/` app, and calls go through the shared API Gateway on `:4000`.
-
 ## 1. Overview
 
 Member 5 provides two independent NestJS microservices, separate MongoDB databases, signed webhook receivers, and a Next.js frontend feature.
@@ -25,8 +18,8 @@ flowchart LR
   Browser --> Frontend[Next.js Frontend :3000]
   Frontend -->|local rewrites or NEXT_PUBLIC_API_URL| Gateway
   Gateway --> Auth[Team Authentication Service]
-  Gateway --> Review[Review Service :3010]
-  Gateway --> Promotion[Promotion Service :3011]
+  Gateway --> Review[Review Service :3001]
+  Gateway --> Promotion[Promotion Service :3002]
   Review --> Reviews[(ReviewsDB)]
   Promotion --> Promotions[(PromotionsDB)]
   Order[Order Service] -->|signed webhook| Review
@@ -36,7 +29,7 @@ flowchart LR
   Review -->|review.created/updated/deleted| Restaurant[Restaurant Service]
 ```
 
-In the integrated workspace every call goes through the shared API Gateway on `:4000` (`docs/shared/API_GATEWAY.md`); Review Service runs on `:3010` and Promotion Service on `:3011`.
+Local development bypasses the unavailable team gateway through Next.js rewrites in `frontend/next.config.ts`.
 
 ## 3. API endpoints and examples
 

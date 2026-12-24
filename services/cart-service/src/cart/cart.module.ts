@@ -1,4 +1,5 @@
 import { Module } from '@nestjs/common';
+import { ParseObjectIdPipe } from '../common/parse-object-id.pipe';
 import { MongooseModule } from '@nestjs/mongoose';
 import { HttpModule } from '@nestjs/axios';
 import { ConfigModule, ConfigService } from '@nestjs/config';
@@ -27,7 +28,7 @@ import { JwtAuthGuard } from '../common/jwt-auth.guard';
     ]),
   ],
   controllers: [CartController],
-  providers: [CartService, JwtAuthGuard],
+  providers: [CartService, JwtAuthGuard, ParseObjectIdPipe],
   exports: [CartService],
 })
 export class CartModule { }

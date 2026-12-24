@@ -1,4 +1,5 @@
 import { CouponsService } from './coupons.service';
+import { jest } from '@jest/globals';
 
 describe('CouponsService validation', () => {
   it('caps percentage discount and never exceeds subtotal', async () => {

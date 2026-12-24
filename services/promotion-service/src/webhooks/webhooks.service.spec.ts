@@ -1,6 +1,7 @@
 import { BadRequestException } from '@nestjs/common';
 import { WebhooksService } from './webhooks.service';
 import { WebhookEventDto } from './dto/webhook-event.dto';
+import { jest } from '@jest/globals';
 
 type EventRecord = {
   _id: string;

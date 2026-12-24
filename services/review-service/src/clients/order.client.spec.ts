@@ -1,6 +1,7 @@
 import { ConfigService } from '@nestjs/config';
 import { NEVER, of, throwError } from 'rxjs';
 import { OrderClient } from './order.client';
+import { jest } from '@jest/globals';
 
 describe('OrderClient', () => {
   const config = (values: Record<string, string>) =>
@@ -19,12 +20,14 @@ describe('OrderClient', () => {
   });
 
   it('returns the documented external order shape', async () => {
+    // The order service answers with the raw order document (userId, status,
+    // restaurantId); OrderClient maps it to the review service's own shape.
     const http = {
       get: jest.fn(() =>
         of({
           data: {
-            belongsToUser: true,
-            completed: true,
+            userId: 'user-1',
+            status: 'completed',
             restaurantId: 'restaurant-1',
           },
         }),
@@ -32,9 +35,12 @@ describe('OrderClient', () => {
     };
     const client = new OrderClient(
       http as any,
-      config({ ORDER_SERVICE_URL: 'http://orders/api' }),
+      config({
+        ORDER_SERVICE_URL: 'http://orders/api',
+        JWT_SECRET: 'test-secret',
+      }),
     );
-    await expect(client.getOrder('order-1')).resolves.toEqual({
+    await expect(client.getOrder('order-1', 'user-1')).resolves.toEqual({
       belongsToUser: true,
       completed: true,
       restaurantId: 'restaurant-1',

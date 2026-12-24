@@ -1,13 +1,10 @@
-> **Status update.** The documentation gaps listed below have been closed:
-> `docs/member3/DOCUMENTATION.md` exists, `docs/member4/` is now named
-> correctly, both shared components are documented
-> (`docs/shared/API_GATEWAY.md`, `docs/shared/AUTH_SERVICE.md`), there is an
-> index at `docs/README.md`, and the rendering matrix lives in section 4 of that
-> index. What is still open is everything that needs a running system:
-> screenshots (`docs/screenshots/`), deployment URLs, and the build/run
-> evidence.
-
 # DineDash: ايه الناقص مقارنة بمتطلبات الدكتور
+
+> **Superseded on 24 December 2026.** This file described the state before the project was
+> deployed and before the test suite was fixed. For the current, verified state see
+> `docs/DEPLOYMENT-STATUS.md` (live URLs and responses) and `VERIFICATION.md` (build and
+> test results: 27 suites, 94 tests, all passing).
+
 
 مبني على فحص الكود في `DineDash-Integrated.zip` (مفيش حاجة اتشغلت فعلياً، فحص كود بس).
 

@@ -3,6 +3,7 @@ import { plainToInstance } from 'class-transformer';
 import { validate } from 'class-validator';
 import { CreatePromotionDto } from './dto/create-promotion.dto';
 import { PromotionsService } from './promotions.service';
+import { jest } from '@jest/globals';
 
 describe('PromotionsService', () => {
   it('rejects an invalid date range', async () => {
