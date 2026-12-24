@@ -6,8 +6,8 @@ Student: Member 4 | Services: Delivery Service, Driver Service | Real-time: **SS
 
 | Service | Purpose | Port | Database |
 |---|---|---|---|
-| Delivery Service | Creates deliveries for orders, assigns drivers, moves the delivery through its life cycle, cancels deliveries, streams live updates (SSE) and notifies the Order Service. | 3001 | `DeliveriesDB` (MongoDB) |
-| Driver Service | Stores drivers, their availability and the delivery they are currently serving. Guarantees a driver can only hold one delivery. | 3002 | `DriversDB` (MongoDB) |
+| Delivery Service | Creates deliveries for orders, assigns drivers, moves the delivery through its life cycle, cancels deliveries, streams live updates (SSE) and notifies the Order Service. | 3008 | `DeliveriesDB` (MongoDB) |
+| Driver Service | Stores drivers, their availability and the delivery they are currently serving. Guarantees a driver can only hold one delivery. | 3009 | `DriversDB` (MongoDB) |
 
 Delivery status flow: `pending -> assigned -> picked_up -> on_the_way -> delivered`. A delivery can be `cancelled` only while `pending` or `assigned`.
 

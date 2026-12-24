@@ -1,59 +1,38 @@
 # Deployment
 
+Member 5's two services are part of the integrated team project, so they are deployed the same way as every other
+service: one Render Docker web service each, behind the team API Gateway.
+
+## Live URLs
+
+| Item | URL |
+|---|---|
+| Review Service | https://dinedash-pwz4.onrender.com/api/reviews (through the gateway) |
+| Promotion Service | https://dinedash-pwz4.onrender.com/api/promotions (through the gateway) |
+| Frontend | https://dinedash-frontend-1vt0.onrender.com (`/promotions`, `/coupons`, `/reviews/new`, `/reviews/me`) |
+
+The latest live check of both services is in `docs/DEPLOYMENT-STATUS.md`.
+
 ## MongoDB Atlas
 
-Create separate databases: `ReviewsDB` and `PromotionsDB`. Allow the hosting provider IP/network or Atlas trusted IP range. Set each service's `MONGODB_URI` to its own database.
+Two separate databases: `ReviewsDB` and `PromotionsDB`. Allow the hosting provider network in Atlas network access,
+and point each service's `MONGODB_URI` at its own database.
 
-## Render/Railway/Fly.io
+## Environment variables
 
-Deploy each service with its Dockerfile and set:
+- Review Service: `PORT` (3010), `MONGODB_URI`, `JWT_SECRET`, `WEBHOOK_SECRET`, `CORS_ORIGINS`, `ORDER_SERVICE_URL`, `RESTAURANT_SERVICE_WEBHOOK_URL`
+- Promotion Service: `PORT` (3011), `MONGODB_URI`, `JWT_SECRET`, `WEBHOOK_SECRET`, `CORS_ORIGINS`, `ORDER_SERVICE_WEBHOOK_URL`
 
-- Review: `PORT=3001`, `MONGODB_URI`, `JWT_SECRET`, `WEBHOOK_SECRET`, `CORS_ORIGINS`, `MOCK_EXTERNAL_SERVICES=false`, `ORDER_SERVICE_URL`, `RESTAURANT_SERVICE_WEBHOOK_URL`
-- Promotion: `PORT=3002`, `MONGODB_URI`, `JWT_SECRET`, `WEBHOOK_SECRET`, `CORS_ORIGINS`, `ORDER_SERVICE_WEBHOOK_URL`
-
-## Vercel
-
-Set `NEXT_PUBLIC_API_URL` to the public API Gateway URL, including `/api`. Deploy `frontend` as the root directory.
+Never commit secret values. Set them in the Render dashboard.
 
 ## CORS and webhooks
 
-Configure gateway CORS for the Vercel origin. Register deployed HTTPS webhook URLs with Member 1, Member 3, and Member 4. Use the same production `WEBHOOK_SECRET` in every Member 5 and producer service.
+The gateway allows the frontend origin. Both services receive signed webhooks from the Order and Delivery services and
+share the same `WEBHOOK_SECRET`. Register the deployed HTTPS webhook URLs with Member 3 and Member 4.
 
-# Deployment Guide
+## Checking the deployment
 
-## Deployment platforms
-
-- Atlas: separate `ReviewsDB` and `PromotionsDB` databases.
-- Render: use `render.yaml` or deploy each service with its own Dockerfile.
-- Vercel: deploy the `frontend` directory and set `NEXT_PUBLIC_API_URL` to the team Gateway base including `/api`.
-
-## Environment names only
-
-Review: `MONGODB_URI`, `JWT_SECRET`, `WEBHOOK_SECRET`, `CORS_ORIGINS`, `PORT`, `MOCK_EXTERNAL_SERVICES`, `ORDER_SERVICE_URL`, `RESTAURANT_SERVICE_WEBHOOK_URL`.
-
-Promotion: `MONGODB_URI`, `JWT_SECRET`, `WEBHOOK_SECRET`, `CORS_ORIGINS`, `PORT`.
-
-Frontend: `NEXT_PUBLIC_API_URL`, `REVIEW_SERVICE_URL`, `PROMOTION_SERVICE_URL`.
-
-Do not commit secret values. Use platform secret managers.
-
-## Production review steps
-
-1. Create two Atlas databases and restrict network access.
-2. Deploy Review and Promotion Docker images.
-3. Set exact HTTPS origins in `CORS_ORIGINS`.
-4. Set the shared team JWT and webhook secrets.
-5. Configure the team Gateway and remove direct local Next.js rewrites where appropriate.
-6. Register Order, Delivery, and Restaurant webhook URLs.
-7. Verify `/api/health`, `/api/health/ready`, Swagger policy, and public reads.
-
-## Smoke test
-
-```powershell
-& ".\scripts\smoke-deployment.ps1" `
-  -ReviewBaseUrl "<REVIEW_SERVICE_URL>" `
-  -PromotionBaseUrl "<PROMOTION_SERVICE_URL>" `
-  -WebhookSecret "<WEBHOOK_SECRET>"
-```
-
-The script checks health, readiness, Swagger, public promotions, a signed webhook, and duplicate resend. It requires deployed URLs and the shared webhook secret.
+1. `GET https://dinedash-pwz4.onrender.com/api/promotions` returns a list.
+2. `GET https://dinedash-pwz4.onrender.com/api/reviews` returns review documents.
+3. Place an order and confirm the promotion service receives the order webhook and the review service receives the
+   delivery webhook.

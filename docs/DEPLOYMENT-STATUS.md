@@ -1,6 +1,6 @@
 # Deployment status - verified against the live site
 
-Last verified: 24 December 2026, 03:36 EET.
+Last verified: 24 December 2026, 03:46 EET.
 
 ## Check at 03:36 EET
 
@@ -20,8 +20,11 @@ Last verified: 24 December 2026, 03:36 EET.
 The five 502s come back in about 0.2 seconds, so they are not cold starts: those containers are not running.
 Everything below is the earlier 01:15 check, kept for comparison.
 
-A booking that names a table was placed through the API at 03:46 EET and the table switched to `reserved` immediately,
-which proves the Reservation Service's `SERVICE_TOKEN` is set correctly on the live deployment.
+## Separate test at 03:46 EET
+
+A booking that names a table was placed through the API and the table switched to `reserved` immediately, which proves
+the Reservation Service's `SERVICE_TOKEN` is set correctly on the live deployment. The table was released again
+afterwards so the demo can be repeated.
 
 Every line below is a real HTTP response from the deployed system, not a plan.
 

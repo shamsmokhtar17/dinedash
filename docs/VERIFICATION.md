@@ -66,6 +66,7 @@ Order matters on the first run: MongoDB, then auth-service, then api-gateway, th
 
 ## Still open (needs the Render dashboard, not code)
 
-- SERVICE_TOKEN for reservation-service: generate it from the auth service, set it, redeploy that
-  service. The token expires after 30 days.
+- SERVICE_TOKEN for reservation-service: done on the live deployment. A booking that names a table was placed
+  through the API and the table switched to reserved immediately, which proves the token is set. It expires after
+  30 days, so regenerate it if the table hold ever starts returning 401.
 - Render free instances sleep; open the site a few minutes before the discussion.
